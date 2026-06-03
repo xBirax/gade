@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* GADE Barbearia palette
+   * preto  #0A0A0A
+   * branco #FFFFFF
+   * dourado #C9A961 (accent)
+   */
+  :root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.146 0.005 285);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.146 0.005 285);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.146 0.005 285);
+    --primary: oklch(0.146 0.005 285); /* preto */
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.967 0.001 286);
+    --secondary-foreground: oklch(0.146 0.005 285);
+    --muted: oklch(0.967 0.001 286);
+    --muted-foreground: oklch(0.552 0.016 286);
+    --accent: oklch(0.7308 0.1032 82.5); /* #C9A961 dourado GADE */
+    --accent-foreground: oklch(0.146 0.005 285);
+    --destructive: oklch(0.577 0.245 27);
+    --destructive-foreground: 0 0% 100%;
+    --border: oklch(0.92 0.004 286);
+    --input: oklch(0.92 0.004 286);
+    --ring: oklch(0.7308 0.1032 82.5); /* dourado como focus ring */
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: oklch(0.146 0.005 285);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.21 0.006 286);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.21 0.006 286);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.92 0.004 286);
+    --primary-foreground: oklch(0.146 0.005 285);
+    --secondary: oklch(0.274 0.006 286);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.274 0.006 286);
+    --muted-foreground: oklch(0.705 0.015 286);
+    --accent: oklch(0.7308 0.1032 82.5);
+    --accent-foreground: oklch(0.146 0.005 285);
+    --destructive: oklch(0.704 0.191 22);
+    --destructive-foreground: 0 0% 98%;
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.7308 0.1032 82.5);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .bg-gade-gold {
+    background-color: #c9a961;
+  }
+  .text-gade-gold {
+    color: #c9a961;
+  }
+  .border-gade-gold {
+    border-color: #c9a961;
+  }
+}

@@ -5,6 +5,7 @@ import {
   getBusinessHours,
   getBusyRangesForDate,
 } from "@/lib/services";
+import { hasSupabaseConfig, isProductionRuntime } from "@/lib/env";
 import { computeAvailableSlots } from "@/lib/slots";
 import { DEMO_BUSINESS_HOURS } from "@/lib/demo-data";
 import { getFreeBusy } from "@/lib/google-calendar";
@@ -16,6 +17,13 @@ const querySchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
+  if (isProductionRuntime() && !hasSupabaseConfig()) {
+    return NextResponse.json(
+      { error: "Supabase configuration missing" },
+      { status: 503 }
+    );
+  }
+
   const { searchParams } = new URL(req.url);
   const parsed = querySchema.safeParse({
     serviceId: searchParams.get("serviceId"),

@@ -2,7 +2,7 @@ import { addMinutes } from "date-fns";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { DEMO_BUSINESS_HOURS } from "@/lib/demo-data";
-import { isVipEnabled } from "@/lib/env";
+import { hasSupabaseConfig, isProductionRuntime, isVipEnabled } from "@/lib/env";
 import {
   bookingConfirmationTemplate,
   newBookingOwnerTemplate,
@@ -35,6 +35,13 @@ const bodySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (isProductionRuntime() && !hasSupabaseConfig()) {
+    return NextResponse.json(
+      { error: "Supabase configuration missing" },
+      { status: 503 }
+    );
+  }
+
   let body: unknown;
   try {
     body = await req.json();

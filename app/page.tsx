@@ -25,12 +25,13 @@ import { Logo } from "@/components/shared/Logo";
 import { ServiceCard } from "@/components/booking/ServiceCard";
 import { Reveal } from "@/components/shared/Reveal";
 import { isVipEnabled } from "@/lib/env";
-import { getActiveServices, isDemoMode } from "@/lib/services";
+import { getPublicServicesForDisplay } from "@/lib/public-services";
+import { isDemoMode } from "@/lib/services";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const services = await getActiveServices();
+  const { services, configurationMissing } = await getPublicServicesForDisplay();
   const demo = isDemoMode();
   const vipEnabled = isVipEnabled();
   const navItems = vipEnabled
@@ -89,9 +90,11 @@ export default async function Home() {
       </header>
 
       {/* Demo banner */}
-      {demo && (
+      {(demo || configurationMissing) && (
         <div className="border-b border-amber-500/30 bg-amber-50 px-4 py-2 text-center text-xs text-amber-700 sm:text-sm">
-          ⚠️ Modo demo: Supabase não configurado. Os dados vêm de um fallback local.
+          {configurationMissing
+            ? "Configuracao pendente: Supabase/envs de producao ainda nao foram conectadas."
+            : "Modo demo: Supabase nao configurado. Os dados vem de um fallback local."}
         </div>
       )}
 

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, CalendarCheck, ShieldCheck } from "lucide-react";
 import { BookingWizard } from "@/components/booking/BookingWizard";
 import { Logo } from "@/components/shared/Logo";
-import { getActiveServices, isDemoMode } from "@/lib/services";
+import { getPublicServicesForDisplay } from "@/lib/public-services";
+import { isDemoMode } from "@/lib/services";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -14,7 +15,7 @@ interface AgendarPageProps {
 }
 
 export default async function AgendarPage({ searchParams }: AgendarPageProps) {
-  const services = await getActiveServices();
+  const { services, configurationMissing } = await getPublicServicesForDisplay();
   const demo = isDemoMode();
 
   return (
@@ -64,9 +65,11 @@ export default async function AgendarPage({ searchParams }: AgendarPageProps) {
               Cancelamento por link
             </span>
           </div>
-          {demo && (
+          {(demo || configurationMissing) && (
             <p className="mx-auto mt-5 max-w-xl rounded-full border border-amber-500/30 bg-amber-50 px-4 py-2 text-xs text-amber-700">
-              Modo demo: os agendamentos nao serao salvos permanentemente.
+              {configurationMissing
+                ? "Configuracao pendente: conecte o Supabase para liberar agendamento real."
+                : "Modo demo: os agendamentos nao serao salvos permanentemente."}
             </p>
           )}
         </div>

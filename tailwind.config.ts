@@ -20,9 +20,9 @@ const config: Config = {
         background: "var(--background)",
         foreground: "var(--foreground)",
         gade: {
-          gold: "#C9A961",
-          cream: "#F5F0E8",
-          black: "#0A0A0A",
+          gold: "var(--site-accent, #C9A961)",
+          cream: "var(--site-cream, #F5F0E8)",
+          black: "var(--site-dark, #0A0A0A)",
         },
         primary: {
           DEFAULT: "var(--primary)",

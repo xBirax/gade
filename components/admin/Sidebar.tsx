@@ -7,6 +7,7 @@ import {
   CalendarOff,
   Clock,
   Crown,
+  Globe2,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -19,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/admin/site", label: "Site", icon: Globe2 },
   { href: "/admin/agendamentos", label: "Agendamentos", icon: Calendar },
   { href: "/admin/servicos", label: "Servicos", icon: Scissors },
   { href: "/admin/horarios", label: "Horarios", icon: Clock },

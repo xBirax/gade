@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarCheck, ShieldCheck } from "lucide-react";
 import { BookingWizard } from "@/components/booking/BookingWizard";
 import { Logo } from "@/components/shared/Logo";
 import { getPublicServicesForDisplay } from "@/lib/public-services";
+import { getSiteSettingsForDisplay } from "@/lib/site-settings-store";
 import { isDemoMode } from "@/lib/services";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,10 @@ interface AgendarPageProps {
 }
 
 export default async function AgendarPage({ searchParams }: AgendarPageProps) {
-  const { services, configurationMissing } = await getPublicServicesForDisplay();
+  const [{ services, configurationMissing }, { settings }] = await Promise.all([
+    getPublicServicesForDisplay(),
+    getSiteSettingsForDisplay(),
+  ]);
   const demo = isDemoMode();
 
   return (
@@ -25,9 +29,11 @@ export default async function AgendarPage({ searchParams }: AgendarPageProps) {
           <Link href="/" className="flex items-center gap-3">
             <Logo priority width={56} height={56} />
             <div className="hidden sm:block">
-              <p className="font-display text-base font-bold leading-none">GADE</p>
+              <p className="font-display text-base font-bold leading-none">
+                {settings.brandName}
+              </p>
               <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
-                Barbearia
+                {settings.brandSubtitle}
               </p>
             </div>
           </Link>

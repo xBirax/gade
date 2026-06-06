@@ -102,6 +102,19 @@ create table if not exists public.admin_settings (
   constraint admin_settings_singleton_check check (id = 'singleton')
 );
 
+create table if not exists public.site_settings (
+  id text primary key default 'singleton',
+  content jsonb not null default '{}'::jsonb,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint site_settings_singleton_check check (id = 'singleton')
+);
+
+insert into public.site_settings (id, content)
+values ('singleton', '{}'::jsonb)
+on conflict (id) do nothing;
+
 -- =====================================================================
 -- USERS (clientes que criam conta, ligados a auth.users)
 -- =====================================================================
@@ -238,6 +251,11 @@ create trigger trg_admin_settings_updated_at
   before update on public.admin_settings
   for each row execute function public.set_updated_at();
 
+drop trigger if exists trg_site_settings_updated_at on public.site_settings;
+create trigger trg_site_settings_updated_at
+  before update on public.site_settings
+  for each row execute function public.set_updated_at();
+
 -- =====================================================================
 -- RLS desabilitado (vamos ligar nas próximas tracks)
 -- =====================================================================
@@ -247,6 +265,7 @@ alter table public.appointments enable row level security;
 alter table public.business_hours enable row level security;
 alter table public.blocked_slots enable row level security;
 alter table public.admin_settings enable row level security;
+alter table public.site_settings enable row level security;
 alter table public.users enable row level security;
 alter table public.subscription_plans enable row level security;
 alter table public.client_subscriptions enable row level security;
@@ -265,6 +284,12 @@ create policy "Public can read active business hours"
   on public.business_hours
   for select
   using (active = true);
+
+drop policy if exists "Public can read site settings" on public.site_settings;
+create policy "Public can read site settings"
+  on public.site_settings
+  for select
+  using (id = 'singleton');
 
 drop policy if exists "Public can read active subscription plans" on public.subscription_plans;
 create policy "Public can read active subscription plans"

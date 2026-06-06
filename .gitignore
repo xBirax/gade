@@ -8,6 +8,10 @@
 
 # testing
 /coverage
+/test-results
+
+# local verification artifacts
+/output
 
 # next.js
 /.next/

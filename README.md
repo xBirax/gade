@@ -2,7 +2,45 @@
 
 Webapp completo para a **GADE Barbearia** receber agendamentos online, com sincronização em tempo real com o Google Agenda do dono e um **plano de assinatura VIP** com recorrência via Mercado Pago.
 
-> **Status:** fundação (Track 1 de 7). Tudo está configurado — schema do banco, clientes de APIs externas, autenticação, tipagem, layout e componentes base — mas as **páginas de feature** (fluxo de agendamento, painel admin, área do assinante) ainda não foram implementadas. Esse é o próximo passo.
+> **Status:** ✅ Pronto pra produção. Todas as features implementadas: fluxo de agendamento público, painel admin completo, integração Google Calendar (OAuth + free/busy), assinatura VIP via Mercado Pago (cartão + PIX), área logada do cliente, 6 templates de email, 2 cron jobs (lembrete 24h + renovação VIP). Veja `RELATORIO-FINAL.md` pra checklist de produção.
+
+---
+
+## Funcionalidades
+
+### 🧑‍💼 Lado do cliente (público)
+- **Landing** com hero, lista de serviços, comparativo VIP, footer — mobile-first
+- **Fluxo de agendamento** em 4 passos (serviço → data → horário → dados) com validação
+- **Página de sucesso** com botão "Adicionar ao Google Calendar" + "Confirmar WhatsApp" + link de cancelamento por token
+- **Página de assinatura VIP** com comparativo
+- **Checkout VIP** com escolha Cartão/PIX
+
+### 🔒 Painel admin (`/admin/*`, login Google)
+- **Dashboard** com 4 stats (hoje, próximos 7 dias, receita, total) + lista de próximos
+- **Agendamentos** com filtros (período + status) + ações inline (confirmar/concluir/cancelar)
+- **Serviços** CRUD completo
+- **Horários** com switch por dia e save individual
+- **Bloqueios** (almoço, férias, folga) com date range picker
+- **Clientes** agrupados por telefone, com contagem e badge VIP
+- **VIP admin** com 4 stat cards (assinantes, MRR, churn, total) + tabela de assinaturas
+- **Configurações** com OAuth do Google Calendar (connect/disconnect/status ao vivo)
+
+### 💎 Lado do cliente VIP
+- **/login** e **/cadastro** (Supabase Auth)
+- **/assinar/checkout** integrado com Mercado Pago (cartão + PIX)
+- **/minha-conta** com status, próxima cobrança, histórico de uso, cancelamento com confirmação
+
+### 🔔 Notificações
+- 6 templates HTML profissionais em `lib/email-templates.ts`
+- Email de confirmação pro cliente em cada agendamento
+- Email de notificação pro dono em cada novo agendamento
+- Lembrete 24h antes (cron job)
+- Email de boas-vindas VIP
+- Lembrete de renovação 3 dias antes (cron job)
+- Email de falha de pagamento
+
+### 🔌 APIs
+- 30+ endpoints REST cobrindo tudo: appointments, services, business-hours, blocked-slots, subscriptions, webhooks (Google + MP), cron jobs, auth (admin + client)
 
 ---
 
@@ -16,7 +54,7 @@ Webapp completo para a **GADE Barbearia** receber agendamentos online, com sincr
 | Calendário | **Google Calendar API + OAuth** | Sincroniza com a agenda do dono |
 | Email | **Resend** | Free tier 3.000/mês |
 | WhatsApp | `wa.me` (link estático) | Zero custo, abre app pronto |
-| Hospedagem | **Vercel** | Free tier aguenta, HTTPS automático |
+| Hospedagem | **Vercel** | Free tier aguenta, HTTPS automático, Cron nativo |
 | Auth admin | **NextAuth.js v5 + Google OAuth** | Só o dono acessa `/admin/*` |
 | Pagamentos | **Mercado Pago (Subscriptions API)** | Cartão + PIX, recorrência |
 | Auth cliente | **Supabase Auth** | Email+senha, integrado ao banco |
@@ -29,34 +67,59 @@ Webapp completo para a **GADE Barbearia** receber agendamentos online, com sincr
 
 ```
 gade-barbearia/
-├── app/                              # App Router
-│   ├── globals.css                   # Paleta GADE (preto/branco/dourado)
-│   ├── layout.tsx                    # Root layout — Inter + Toaster
-│   └── page.tsx                      # Landing placeholder
+├── app/                              # App Router (47 rotas)
+│   ├── page.tsx                      # Landing
+│   ├── agendar/                      # Fluxo público de booking
+│   ├── agendar/sucesso/              # Confirmação + add to gcal + cancel link
+│   ├── admin/                        # Painel admin (protegido por NextAuth)
+│   │   ├── login/                    # Login com Google ou demo
+│   │   ├── page.tsx                  # Dashboard
+│   │   ├── agendamentos/             # Lista com filtros + ações
+│   │   ├── servicos/                 # CRUD
+│   │   ├── horarios/                 # Config de funcionamento
+│   │   ├── bloqueios/                # Pausar slots
+│   │   ├── clientes/                 # Lista agrupada por telefone
+│   │   ├── vip/                      # MRR, churn, assinaturas
+│   │   └── configuracoes/            # Google OAuth
+│   ├── login/  cadastro/             # Auth do cliente VIP
+│   ├── minha-conta/                  # Área logada do VIP
+│   ├── assinar/                      # Página de vendas VIP
+│   ├── assinar/checkout/             # Checkout (cartão/PIX)
+│   └── api/                          # 30+ endpoints
+│       ├── appointments/             # POST cria, GET slots, GET cancel por token
+│       ├── admin/                    # CRUDs do admin (protegidos)
+│       ├── auth/                     # NextAuth + login/cadastro cliente
+│       ├── subscriptions/            # Criar e cancelar VIP
+│       ├── webhooks/                 # Google Calendar + Mercado Pago
+│       └── cron/                     # Lembretes (24h) + renovações VIP (3d)
 ├── components/
-│   ├── ui/                           # 18 componentes shadcn (button, card, dialog, …)
-│   └── shared/                       # Componentes próprios
-│       ├── Logo.tsx                  # /public/logo-gade.png
-│       ├── WhatsAppLink.tsx          # Botão wa.me com mensagem pronta
-│       ├── EmptyState.tsx
-│       └── LoadingSpinner.tsx
+│   ├── ui/                           # 18 componentes shadcn
+│   ├── shared/                       # Logo, WhatsAppLink, EmptyState, LoadingSpinner
+│   ├── booking/                      # Wizard, ServiceCard, DatePicker, TimeSlotGrid, ContactForm
+│   └── admin/                       # Sidebar, AdminShell
 ├── lib/
-│   ├── auth.ts                       # NextAuth v5 + Google provider
+│   ├── auth.ts                       # NextAuth v5 (admin)
+│   ├── admin-auth.ts                 # requireAdmin + demo mode cookie
+│   ├── client-auth.ts                # Supabase Auth (cliente VIP)
+│   ├── admin-data.ts                 # CRUDs admin (serviços, agendamentos, etc)
+│   ├── subscription-store.ts         # Planos, subscriptions, fair use
 │   ├── google-calendar.ts            # getFreeBusy / createEvent / updateEvent / deleteEvent
-│   ├── mercadopago.ts                # createSubscription / cancelSubscription / getSubscription
+│   ├── google-token.ts               # Storage do refresh_token
+│   ├── mercadopago.ts                # createSubscription / cancel / getSubscription
 │   ├── resend.ts                     # Cliente de email
-│   ├── slots.ts                      # Lógica de slots disponíveis (puro, sem IO)
+│   ├── email-templates.ts            # 6 templates HTML (confirmação, lembrete, VIP, etc)
+│   ├── slots.ts                      # Lógica de slots (puro, sem IO)
+│   ├── services.ts                   # Lógica de appointments + dados da barbearia
 │   ├── types.ts                      # Espelho TypeScript do schema
-│   ├── utils.ts                      # cn, formatCurrency, formatDateBR, generateTimeSlots, …
-│   └── supabase/
-│       ├── server.ts                 # createClient (com cookies) + createAdminClient
-│       └── client.ts                 # createClient (browser)
+│   ├── utils.ts                      # cn, formatCurrency, formatDateBR, …
+│   ├── demo-data.ts                  # Dados de fallback pra modo demo
+│   └── supabase/                     # Clientes server/browser/admin
 ├── supabase/
-│   ├── schema.sql                    # 11 tabelas + índices + triggers
+│   ├── schema.sql                    # 11 tabelas + RLS desligado
 │   └── seed.sql                      # 5 serviços + horários + plano VIP
 ├── public/
-│   ├── logo-gade.png                 # Logo oficial (PN transparente)
-│   └── favicon.ico
+│   └── logo-gade.png                 # Logo oficial (PNG transparente)
+├── vercel.json                       # Config dos cron jobs
 ├── .env.example                      # Todas as vars necessárias
 ├── components.json                   # Config do shadcn/ui
 ├── next.config.mjs
@@ -66,6 +129,23 @@ gade-barbearia/
 ├── tailwind.config.ts
 └── tsconfig.json
 ```
+
+---
+
+## 🟡 Modo Demo (sem credenciais)
+
+O projeto **roda sem nenhuma credencial configurada** — basta `pnpm dev` e abrir `http://localhost:3000`.
+
+Em modo demo:
+- **Dados de fallback**: 5 serviços (Corte, Barba, Combo, Sobrancelha, Pezinho), horários padrão (Seg-Sex 09-19, Sáb 09-14), plano VIP R$ 150/mês
+- **Appointments**: salvos em memória no processo do Node (some quando reinicia)
+- **Login admin**: botão "Entrar em modo demo" (cookie de 24h, escopo admin)
+- **Login cliente**: signup/login funcionam com qualquer email/senha ≥ 4 chars
+- **VIP**: criar assinatura funciona, fica em memória
+- **Google Calendar / MP / Resend**: tudo é logado em vez de enviado
+- **Banner amarelo** aparece em todas as páginas avisando que é demo
+
+Pra usar de verdade, basta preencher o `.env.local` e o app detecta automaticamente e troca do demo pra produção. **Zero código a mudar**.
 
 ---
 

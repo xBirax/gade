@@ -29,6 +29,8 @@ export type AppointmentStatus =
   | "cancelled"
   | "no_show";
 
+export type CalendarSyncStatus = "pending" | "synced" | "failed" | "skipped";
+
 export interface Appointment {
   id: string;
   service_id: string;
@@ -43,6 +45,9 @@ export interface Appointment {
   google_event_id: string | null;
   cancel_token: string;
   notes: string | null;
+  reminder_sent_at: string | null;
+  calendar_sync_status: CalendarSyncStatus;
+  calendar_sync_error: string | null;
   created_at: string;
   updated_at: string;
 }

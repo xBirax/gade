@@ -3,11 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  /* GADE Barbearia palette
-   * preto  #0A0A0A
-   * branco #FFFFFF
-   * dourado #C9A961 (accent)
-   */
   :root {
     --background: oklch(1 0 0);
     --foreground: oklch(0.146 0.005 285);
@@ -15,19 +10,19 @@
     --card-foreground: oklch(0.146 0.005 285);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.146 0.005 285);
-    --primary: oklch(0.146 0.005 285); /* preto */
+    --primary: oklch(0.146 0.005 285);
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.967 0.001 286);
     --secondary-foreground: oklch(0.146 0.005 285);
     --muted: oklch(0.967 0.001 286);
     --muted-foreground: oklch(0.552 0.016 286);
-    --accent: oklch(0.7308 0.1032 82.5); /* #C9A961 dourado GADE */
+    --accent: oklch(0.7308 0.1032 82.5);
     --accent-foreground: oklch(0.146 0.005 285);
     --destructive: oklch(0.577 0.245 27);
     --destructive-foreground: 0 0% 100%;
     --border: oklch(0.92 0.004 286);
     --input: oklch(0.92 0.004 286);
-    --ring: oklch(0.7308 0.1032 82.5); /* dourado como focus ring */
+    --ring: oklch(0.7308 0.1032 82.5);
     --radius: 0.5rem;
   }
 
@@ -55,25 +50,45 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, #C9A961 28%, transparent);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), Georgia, serif;
   }
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  .bg-gade-gold {
-    background-color: #c9a961;
-  }
-  .text-gade-gold {
-    color: #c9a961;
-  }
-  .border-gade-gold {
-    border-color: #c9a961;
-  }
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
+
+  /* GADE brand utilities (use CSS variables, not @apply) */
+  .bg-gade-gold { background-color: #C9A961; }
+  .text-gade-gold { color: #C9A961; }
+  .border-gade-gold { border-color: #C9A961; }
+  .bg-gade-cream { background-color: #F5F0E8; }
+  .bg-gade-black { background-color: #0A0A0A; }
+  .text-gade-black { color: #0A0A0A; }
+  .shadow-gade-soft { box-shadow: 0 18px 60px rgba(10, 10, 10, 0.08); }
+  .shadow-gade-lift { box-shadow: 0 20px 45px rgba(10, 10, 10, 0.12); }
+
+  /* Hide native details marker (for our custom accordion) */
+  details > summary { list-style: none; }
+  details > summary::-webkit-details-marker { display: none; }
 }

@@ -9,6 +9,7 @@
 -- Extensões necessárias
 create extension if not exists "uuid-ossp";
 create extension if not exists "pgcrypto";
+create extension if not exists "btree_gist";
 
 -- =====================================================================
 -- SERVIÇOS
@@ -43,9 +44,17 @@ create table if not exists public.appointments (
   google_event_id text,
   cancel_token uuid not null default gen_random_uuid(),
   notes text,
+  reminder_sent_at timestamptz,
+  calendar_sync_status text not null default 'pending' check (
+    calendar_sync_status in ('pending', 'synced', 'failed', 'skipped')
+  ),
+  calendar_sync_error text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint appointments_time_check check (ends_at > starts_at)
+  constraint appointments_time_check check (ends_at > starts_at),
+  constraint appointments_no_overlap exclude using gist (
+    tstzrange(starts_at, ends_at, '[)') with &&
+  ) where (status in ('pending', 'confirmed'))
 );
 
 create index if not exists appointments_starts_at_idx on public.appointments (starts_at);
@@ -79,6 +88,19 @@ create table if not exists public.blocked_slots (
 );
 
 create index if not exists blocked_slots_starts_at_idx on public.blocked_slots (starts_at);
+
+-- =====================================================================
+-- CONFIGURACOES ADMIN
+-- =====================================================================
+create table if not exists public.admin_settings (
+  id text primary key default 'singleton',
+  google_refresh_token text,
+  google_access_token text,
+  google_connected_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint admin_settings_singleton_check check (id = 'singleton')
+);
 
 -- =====================================================================
 -- USERS (clientes que criam conta, ligados a auth.users)
@@ -211,9 +233,44 @@ create trigger trg_client_subscriptions_updated_at
   before update on public.client_subscriptions
   for each row execute function public.set_updated_at();
 
+drop trigger if exists trg_admin_settings_updated_at on public.admin_settings;
+create trigger trg_admin_settings_updated_at
+  before update on public.admin_settings
+  for each row execute function public.set_updated_at();
+
 -- =====================================================================
 -- RLS desabilitado (vamos ligar nas próximas tracks)
 -- =====================================================================
+
+alter table public.services enable row level security;
+alter table public.appointments enable row level security;
+alter table public.business_hours enable row level security;
+alter table public.blocked_slots enable row level security;
+alter table public.admin_settings enable row level security;
+alter table public.users enable row level security;
+alter table public.subscription_plans enable row level security;
+alter table public.client_subscriptions enable row level security;
+alter table public.subscription_usage enable row level security;
+alter table public.subscription_payments enable row level security;
+alter table public.webhook_events enable row level security;
+
+drop policy if exists "Public can read active services" on public.services;
+create policy "Public can read active services"
+  on public.services
+  for select
+  using (active = true);
+
+drop policy if exists "Public can read active business hours" on public.business_hours;
+create policy "Public can read active business hours"
+  on public.business_hours
+  for select
+  using (active = true);
+
+drop policy if exists "Public can read active subscription plans" on public.subscription_plans;
+create policy "Public can read active subscription plans"
+  on public.subscription_plans
+  for select
+  using (active = true);
 
 -- =====================================================================
 -- FIM DO SCHEMA
